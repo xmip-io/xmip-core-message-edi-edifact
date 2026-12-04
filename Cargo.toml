@@ -3,7 +3,7 @@ name = "xmip-core-message-edi-edifact"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-message-edi-edifact"
+repository = "https://github.com/xmip-io/xmip-core-message-edi-edifact"
 description = "UN/EDIFACT shape: an interchange as segments named by their tag, the first UNH message type as the announced type; the one reader of the UNA, which the EDIFACT contract reads an interchange's head by. A xmip-core-message technology."
 publish.workspace = true
 
