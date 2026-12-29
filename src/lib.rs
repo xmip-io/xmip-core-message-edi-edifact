@@ -81,7 +81,7 @@ impl Shape for Edifact {
     }
 
     fn media_types(&self) -> &'static [&'static str] {
-        &["application/edifact"]
+        &[codec::mime::EDIFACT]
     }
 
     fn recognizes(&self, bytes: &[u8]) -> bool {
@@ -97,7 +97,7 @@ impl Shape for Edifact {
             .and_then(|unh| unh.component(1, 0, delimiters))
             .filter(|kind| !kind.is_empty())
             .map(|kind| String::from_utf8_lossy_owned(delimiters.unreleased(kind)));
-        let media = stream.media_type().unwrap_or("application/edifact");
+        let media = stream.media_type().unwrap_or(codec::mime::EDIFACT);
         Ok(Shaped {
             parts: segment::parts(&segments, media),
             message_type,
@@ -115,7 +115,11 @@ UNH+1+ORDERS:D:96A:UN'\r\nBGM+220+PO?+1+9'\r\nFTX+AAA+++Bob?'s co'\r\n\
 UNT+4+1'\r\nUNZ+1+1'\r\n";
 
     fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(StreamId::new(1), bytes.to_vec(), media.map(str::to_string))
+        Stream::new(
+            StreamId::new(1),
+            bytes.to_vec(),
+            media.map(xcore::Word::given),
+        )
     }
 
     #[test]
@@ -132,7 +136,7 @@ UNT+4+1'\r\nUNZ+1+1'\r\n";
         assert_eq!(shaped.parts[4].bytes, b"FTX+AAA+++Bob?'s co");
         assert_eq!(
             shaped.parts[6].media_type.as_deref(),
-            Some("application/edifact")
+            Some(codec::mime::EDIFACT)
         );
         assert_eq!(shaped.message_type.as_deref(), Some("ORDERS"));
 
@@ -212,7 +216,7 @@ UNT+4+1'\r\nUNZ+1+1'\r\n";
     #[test]
     fn the_shape_claims_edifact_and_recognizes_una_or_unb_at_the_head() {
         assert_eq!(Edifact.technology(), "edi-edifact");
-        assert_eq!(Edifact.media_types(), &["application/edifact"]);
+        assert_eq!(Edifact.media_types(), &[codec::mime::EDIFACT]);
         assert!(Edifact.recognizes(b"UNA:+.? 'UNB"));
         assert!(Edifact.recognizes(b"UNB+UNOA:2"));
         assert!(!Edifact.recognizes(b"ISA*00*"));
