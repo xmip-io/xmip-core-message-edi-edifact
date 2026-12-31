@@ -15,7 +15,7 @@
 
 use message::segment::{self, Delimiters};
 use message::{Shape, ShapeError, Shaped};
-use stream::Stream;
+use stream::XmipStream;
 
 /// The UN/EDIFACT shape.
 #[derive(Clone, Copy, Debug, Default)]
@@ -88,7 +88,7 @@ impl Shape for Edifact {
         bytes.starts_with(b"UNA") || bytes.starts_with(b"UNB")
     }
 
-    fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
+    fn shape(&self, stream: &XmipStream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         let delimiters = advice(bytes)?.delimiters;
         let segments = segment::segments(bytes, delimiters)
@@ -108,15 +108,15 @@ impl Shape for Edifact {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::StreamId;
+    use xcore::XmipStreamId;
 
     const ORDERS: &[u8] = b"UNA:+.? 'UNB+UNOA:2+SENDER+RECEIVER+240101:1200+1'\r\n\
 UNH+1+ORDERS:D:96A:UN'\r\nBGM+220+PO?+1+9'\r\nFTX+AAA+++Bob?'s co'\r\n\
 UNT+4+1'\r\nUNZ+1+1'\r\n";
 
-    fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(
-            StreamId::new(1),
+    fn stream(bytes: &[u8], media: Option<&str>) -> XmipStream {
+        XmipStream::new(
+            XmipStreamId::new(1),
             bytes.to_vec(),
             media.map(xcore::Word::given),
         )
